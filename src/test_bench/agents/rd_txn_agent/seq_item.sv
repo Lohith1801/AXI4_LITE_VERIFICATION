@@ -1,6 +1,7 @@
 class seq_item extends uvm_sequence_item;
 
     rand bit [`DATAWIDTH-1:0]wdata; //write data
+    bit [`DATAWIDTH-1:0]rdata; //read data
     rand bit [`ADDRWIDTH-1:0]awaddr; //write addrs
     rand bit [(`DATAWIDTH/8) -1:0]wstrb; //write strobe byte enable
     rand bit [`ADDRWIDTH-1:0]araddr; //read addrs
