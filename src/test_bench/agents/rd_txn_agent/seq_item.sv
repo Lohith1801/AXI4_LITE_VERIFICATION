@@ -8,6 +8,8 @@ class seq_item extends uvm_sequence_item;
     resp_e bresp;
     resp_e rresp;
 
+    static int transmited_tx_count;
+
     rand operation_e operation;
     rand address_access_type_e access_type;
     rand data_range_e data_range;
