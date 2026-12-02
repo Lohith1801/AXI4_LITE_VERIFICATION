@@ -1,106 +1,47 @@
-interface axi4_lite_interface(input bit ACLK, input bit ARESETn);
-    //write address channel
-    logic [31:0] AWADDR;
-    logic        AWVALID;
-    logic        AWREADY;
+interface my_if(input logic clk, input logic rst);
 
-    //write data channel
-    logic [31:0] WDATA;
-    logic [3:0]  WSTRB;
-    logic        WVALID;
-    logic        WREADY;
+	logic  [`AW-1:0] AWADDR;
+	logic [2:0] AWPROT;
+	logic AWVALID;
+	logic AWREADY;
 
-    //write response channel
-    logic [1:0]  BRESP;
-    logic        BVALID;
-    logic        BREADY;
+	logic [`DW-1:0] WDATA;
+	logic [(`DW/8)-1:0] WSTRB;
+	logic WVALID;
+	logic WREADY;
 
-    //read address channel
-    logic [31:0] ARADDR;
-    logic        ARVALID;
-    logic        ARREADY;
+	logic [1:0] BRESP;
+	logic BVALID;
+	logic BREADY;
 
-    //read response channel
-    logic [31:0] RDATA;
-    logic [1:0]  RRESP;
-    logic        RVALID;
-    logic        RREADY;
+	logic [`AW-1:0] ARADDR;
+	logic [2:0] ARPROT;
+	logic ARVALID;
+	logic  ARREADY;
 
+	logic [`DW-1:0] RDATA;
+	logic [1:0] RRESP;
+	logic RVALID;
+	logic RREADY;
 
-    clocking wr_drv_cb @(negedge ACLK);
+	clocking cb_drv@(posedge clk);
+		default input #1 output #1;
+		output AWADDR, AWPROT, AWVALID, WDATA, WSTRB, WVALID, BREADY, ARADDR, ARPROT, ARVALID, RREADY; 
+		input AWREADY, WREADY, BVALID, ARREADY, RVALID;
+	endclocking
+	clocking cb_mon@(posedge clk);
+		default input #1 output #1;
+		input rst, AWADDR, AWPROT, AWVALID, WDATA, WSTRB, WVALID, BREADY, ARADDR, ARPROT, ARVALID, RREADY, AWREADY, WREADY, BRESP, BVALID, ARREADY, RDATA, RRESP, RVALID;
+	endclocking
 
-        default input #1step output #1step;  
-        output AWADDR;
-        output AWVALID;
-        input  AWREADY;
+	modport DRV(clocking cb_drv);
+	modport MON(clocking cb_mon);
 
-        output WDATA;
-        output WSTRB;
-        output WVALID;
-        input  WREADY;
-
-        input  BRESP;
-        input  BVALID;
-        output BREADY;
-
-    endclocking
-
-
-    clocking rd_drv_cb @(negedge ACLK);
-
-        default input #1step output #1step;  
-        output ARADDR;
-        output ARVALID;
-        input  ARREADY;
-
-        input  RDATA;
-        input  RRESP;
-        input  RVALID;
-        output RREADY;
-
-    endclocking
-
-
-    clocking wr_mon_cb @(posedge ACLK);
-        
-        default input #1step;
-        input AWADDR;
-        input AWVALID;
-        input AWREADY;
-
-        input WDATA;
-        input WSTRB;
-        input WVALID;
-        input WREADY;
-
-        input BRESP;
-        input BVALID;
-        input BREADY;
-
-    endclocking
-
-
-    clocking rd_mon_cb @(posedge ACLK);
-        default input #1step;
-        input ARADDR;
-        input ARVALID;
-        input ARREADY;
-
-        input RDATA;
-        input RRESP;
-        input RVALID;
-        input RREADY;
-
-    endclocking
-
-
-    modport WR_DRV (clocking wr_drv_cb);
-
-    modport RD_DRV (clocking rd_drv_cb);
-
-    modport WR_MON (clocking wr_mon_cb);
-
-    modport RD_MON (clocking rd_mon_cb);
-
-
-endinterface //axi4_lite_interface
+	checkrst:assert property (@(posedge clk) !rst |-> ({AWREADY, WREADY, BVALID, BRESP, ARREADY, RVALID, RDATA, RRESP} == 0));
+	asyncrst:assert property (@(negedge clk) !rst |-> ({AWREADY, WREADY, BVALID, BRESP, ARREADY, RVALID, RDATA, RRESP} == 0));
+	checkbvalid:assert property (@(posedge clk) disable iff (!rst) (BVALID && !BREADY) |=> BVALID);
+	checkbresp:assert property (@(posedge clk) disable iff (!rst) (BVALID && !BREADY) |=> ($stable(BRESP)));
+	checkrvalid:assert property (@(posedge clk) disable iff (!rst) (RVALID && !RREADY) |=> RVALID);
+	checkrdata:assert property (@(posedge clk) disable iff (!rst) (RVALID && !RREADY) |=> ($stable(RDATA)));
+	checkrresp:assert property (@(posedge clk) disable iff (!rst) (RVALID && !RREADY) |=> ($stable(RRESP)));
+endinterface

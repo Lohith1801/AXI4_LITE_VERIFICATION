@@ -1,4 +1,4 @@
-module assertions#(parameter DATA_WIDTH=32)(
+module assertions #(parameter DATA_WIDTH=32)(
 	input logic clk, rst,
 	input logic [DATA_WIDTH-1:0] RDATA,
 	input logic [1:0] BRESP, RRESP,
